@@ -52,4 +52,4 @@ Replace the serial port with the actual port shown by `ls /dev/cu.*`. Open http:
 - SGP30 TVOC and eCO2 remain available. eCO2 is an estimate, not a direct CO2 measurement.
 - BME688 temperature and humidity are used for SGP30 humidity compensation when a recent BME reading is available.
 
-This is an integration draft and has not been compiled or tested on your physical hardware in this session.
+
