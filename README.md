@@ -1,32 +1,34 @@
-# LoRa Environmental Ground Station — raw BME688 readings
+# About the project
+In this project, we equip a COTS drone with temperature, pressure, humidity, and air quality sensors. We communicate data between the drone and our groundstation using a pair of LoRa transceivers tuned to 915 MHz. The data is received by our groundstation and displayed visualy on a computer dashboard. All required code and instructions exist within this repository.
 
-This version removes Bosch BSEC2 entirely. The BME688 reports direct temperature, pressure, relative humidity, and gas-resistance readings. It does not calculate Bosch IAQ, stabilization, or run-in values.
 
 ## Data path
 
-BME688 + SGP30 -> XIAO ESP32-C5 -> RFM9x LoRa (915 MHz) -> RFM9x -> XIAO ESP32-S3 -> USB serial -> Python ground station -> browser.
+sensors --> ESP32-C5 --> LoRa transmitter --> LoRa receiver --> ESP32-S3 --> computer browser display.
 
 ## Arduino libraries
 
 Install these through Arduino Library Manager:
 - RadioHead (RH_RF95)
-- Adafruit BME680 Library (used as the BME688 sensor driver; no BSEC2)
-- Adafruit SGP30
 - Adafruit BusIO
-- Adafruit Unified Sensor (dependency of Adafruit BME680, if prompted)
 - ArduinoJson (for the S3 receiver)
 
-**Do not include `bsec2.h` or a BSEC configuration file.** They are no longer used.
 
-## C5 transmitter
+## ESP32-C5 transmitter code 
 
-Open `c5_transmitter/c5_transmitter.ino` in Arduino IDE and select the XIAO ESP32-C5. The I2C pins are SDA D4/GPIO23 and SCL D5/GPIO24. The RFM9x wiring remains the same as the previous project:
+Open `c5_transmitter/c5_transmitter.ino` in Arduino IDE and select the XIAO ESP32-C5. The I2C pins are SDA D4/GPIO23 and SCL D5/GPIO24. The RFM9x wiring is explained below:
 - VIN -> 3V3 (never 5V); GND -> GND
 - G0 -> D0/GPIO1
-- SCK -> D8/GPIO8; MISO -> D9/GPIO9; MOSI -> D10/GPIO10
-- CS -> D1/GPIO0; RST -> D2/GPIO25
-
-The BME688 is sampled about every 3 seconds. The SGP30 is sampled about once per second. The LoRa packet is sent about every 3 seconds.
+- SCK -> D8/GPIO8;
+- MISO -> D9/GPIO9;
+- MOSI -> D10/GPIO10
+- CS -> D1/GPIO0;
+- RST -> D2/GPIO25
+Arduino Libraries to install
+- RadioHead (RH_RF95)
+- Adafruit BME680 Library
+- Adafruit SGP30
+- Adafruit Unified Sensor
 
 ## S3 receiver
 
