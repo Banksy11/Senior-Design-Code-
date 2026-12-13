@@ -1,57 +1,77 @@
 # About the project
-In this project, we equip a COTS drone with temperature, pressure, humidity, and air quality sensors. We communicate data between the drone and our groundstation using a pair of LoRa transceivers tuned to 915 MHz. The data is received by our groundstation and displayed visualy on a computer dashboard. All required code and instructions exist within this repository.
+In this project, we equip a COTS drone with two atmospheric sensors. The BME688 sensor records temperature, pressure, humidity, and air quality. The SGP30 sensor records the concentration of VOCs and CO2 in the air. We communicate sensor data between the drone and our groundstation using a pair of LoRa transceivers tuned to 915 MHz. The data is received by our groundstation and displayed visually on a computer dashboard. All required code and instructions exist within this repository.
 
 
 ## Data path
 
-sensors --> ESP32-C5 --> LoRa transmitter --> LoRa receiver --> ESP32-S3 --> computer browser display.
-
-## Arduino libraries
-
-Install these through Arduino Library Manager:
-- RadioHead (RH_RF95)
-- Adafruit BusIO
-- ArduinoJson (for the S3 receiver)
+sensors --> ESP32-C5 --> LoRa transmitter -----> LoRa receiver --> ESP32-S3 --> computer browser display.
 
 
 ## ESP32-C5 transmitter code 
 
-Open `c5_transmitter/c5_transmitter.ino` in Arduino IDE and select the XIAO ESP32-C5. The I2C pins are SDA D4/GPIO23 and SCL D5/GPIO24. The RFM9x wiring is explained below:
-- VIN -> 3V3 (never 5V); GND -> GND
+Open `c5_transmitter/c5_transmitter.ino` in Arduino IDE and select the XIAO ESP32-C5. 
+
+Required Sensor Wiring
+- SDA -> D4/GPIO23
+- SCL -> D5/GPIO24
+
+Required LoRa Wiring
+- VIN -> 3V3 (NOT 5V)
+- GND -> GND
 - G0 -> D0/GPIO1
 - SCK -> D8/GPIO8;
 - MISO -> D9/GPIO9;
 - MOSI -> D10/GPIO10
 - CS -> D1/GPIO0;
 - RST -> D2/GPIO25
-Arduino Libraries to install
+  
+Arduino Libraries to install thru Library Manager:
 - RadioHead (RH_RF95)
 - Adafruit BME680 Library
 - Adafruit SGP30
 - Adafruit Unified Sensor
+- Adafruit BusIO
 
-## S3 receiver
+## ESP32-S3 receiver code
 
-Open `s3_receiver/s3_receiver.ino` in Arduino IDE and select the XIAO ESP32-S3. It uses RadioHead and ArduinoJson. It receives the compact LoRa packet and prints expanded newline-delimited JSON to USB serial at 115200 baud. The S3 radio wiring is unchanged from the previous project; check the board pinout before wiring if it is not a XIAO ESP32-S3.
+Open `s3_receiver/s3_receiver.ino` in Arduino IDE and select the XIAO ESP32-S3. It uses RadioHead and ArduinoJson. It receives the compact LoRa packet and prints expanded newline-delimited JSON to USB serial at a baudrate of 115200. 
+
+Required LoRa Wiring (same physical wiring as ESP32-C5, but diff GPIO names)
+- VIN -> 3V3 
+- GND -> GND
+- G0 -> D0/GPIO1
+- SCK -> D8/GPIO7
+- MISO -> D9/GPIO8
+- MOSI -> D10/GPIO9
+- CS -> D1/GPIO2
+- RST -> D2/GPIO3
+  
+Arduino Libraries to install thru Library Manager:
+- RadioHead (RH_RF95)
+- ArduinoJson 
 
 ## Local dashboard on macOS
 
-From this folder in Terminal:
+Open the folder for this repository in terminal. This can be done using the cd command or by dragging and dropping the folder
+
+Once in the folder, run the following command 
 
 ```bash
 python3 -m pip install -r requirements.txt
-python3 groundstation.py --port /dev/cu.usbmodem101
+```
+next run the grounstation python script
+```bash
+python3 groundstation.py
+```
+You will be prompted with a list of available ports, copy the port name containing "usb" and paste it after the prompt
+```bash
+Available serial ports:
+  /dev/cu.debug-console - n/a
+  /dev/cu.JBLFlip5 - n/a
+  /dev/cu.OwnersBeatsSolo - n/a
+  /dev/cu.Bluetooth-Incoming-Port - n/a
+Enter the S3 serial port: 
 ```
 
-Replace the serial port with the actual port shown by `ls /dev/cu.*`. Open http://127.0.0.1:8000. Close Arduino Serial Monitor before running the Python ground station because only one program can own the serial port at a time.
-
-## Interpreting readings
-
-- BME688 temperature is the direct driver reading; it is not BSEC heat-compensated output.
-- Pressure is reported in hPa, relative humidity in %RH, and gas resistance in kΩ.
-- Gas resistance depends on the heater profile, sensor conditioning, and environment. It is useful for observing trends, not as a universal air-quality score.
-- No Bosch IAQ score is calculated.
-- SGP30 TVOC and eCO2 remain available. eCO2 is an estimate, not a direct CO2 measurement.
-- BME688 temperature and humidity are used for SGP30 humidity compensation when a recent BME reading is available.
-
+Finally open http://127.0.0.1:8000 to view the html dashboard. Close Arduino Serial Monitor before running the Python ground station because only one program can own the serial port at a time.
 
