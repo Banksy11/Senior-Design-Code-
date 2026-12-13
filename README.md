@@ -4,7 +4,9 @@ In this project, we equip a COTS drone with two atmospheric sensors. The BME688 
 
 ## Data path
 
-sensors --> ESP32-C5 --> LoRa transmitter -----> LoRa receiver --> ESP32-S3 --> computer browser display.
+Auxiliary sensors --> ESP32-C5 --> LoRa transmitter -----> LoRa receiver --> ESP32-S3 --> computer browser display.
+<img width="4608" height="3456" alt="ME74 Wiring Schematic" src="https://github.com/user-attachments/assets/036569df-b8ab-4fa9-beb9-14e22edf9949" />
+
 
 
 ## ESP32-C5 transmitter code 
