@@ -72,6 +72,7 @@ Available serial ports:
   /dev/cu.JBLFlip5 - n/a
   /dev/cu.OwnersBeatsSolo - n/a
   /dev/cu.Bluetooth-Incoming-Port - n/a
+  /dev/cu.usbmodem101
 Enter the S3 serial port: 
 ```
 
